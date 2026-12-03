@@ -1,7 +1,7 @@
 # Follow nix-base for nixpkgs
 
 Agent profile: claude-haiku
-Status: running
+Status: review
 
 ## Goal and non-goals
 
@@ -67,6 +67,37 @@ fragment), this plan.
 ## Progress log
 
 - 2026-12-02: plan written by the orchestrator (requester: every repository follows nix-base).
+- 2026-12-03 research (step 1): before, `flake.nix` pinned its own `nixpkgs` (`nixos-26.05`, lock node `nixpkgs_2`) and
+  `flake-parts` (its `nixpkgs-lib` followed the own nixpkgs); `nix-base` followed the own `nixpkgs`. nix-base main
+  (`nixified/nix-base` `f9b259e`) has the inputs `nixpkgs` (nixos-unstable), `flake-parts`, `treefmt-nix`, `git-hooks`,
+  `llm-agents`, `lunitrixx` (nixified/nix-packages). It ships the check and hook `follows-nix-base` (`modules/follows.nix`),
+  the check `nixpkgs-pin`, the command `orga-wiki` and no Forgejo MCP server.
+- 2026-12-03 step 2: `flake.nix` URL changed from `headfirst-msp/nix-base` to `nixified/nix-base` (the nix-base remote
+  of the old path does not exist any more). `nix flake lock --update-input nix-base`. Then `nixpkgs` and `flake-parts`
+  follow `nix-base`, the own `nix-base.inputs.nixpkgs.follows` and `flake-parts.inputs.nixpkgs-lib.follows` are removed
+  (cycle). `nix flake lock`. Result: the root inputs are `nixpkgs = [nix-base, nixpkgs]`, `flake-parts = [nix-base,
+  flake-parts]`, and `flake.lock` has one nixpkgs node, the one of nix-base. `nix flake metadata` shows nixos-unstable
+  (`26.11`), Python 3.14.10.
+- 2026-12-03 step 2, deviation: an own check `checks.follows-nix-base` (addendum 2026-12-02) was written first and dropped
+  again. nix-base's module already defines `checks.follows-nix-base` in the same `perSystem`, so both clash ("defined
+  twice"). The enforcing check is nix-base's, the hook of the same name runs on commit.
+- 2026-12-03 step 2, warning: nix flake lock prints "input 'nix-base/lunitrixx' has an override for a non-existent input
+  'nix-base'". It comes from nix-base's own `lunitrixx.inputs.nix-base.follows = ""`, not from this repository. Reported
+  to the orchestrator, not changed here.
+- 2026-12-03 step 3: `nix develop -c true` exits 0 (generated hook config, `.mcp.json` with empty `mcpServers`). `nix
+  flake check -L`: treefmt, `mta-sts-policy`, prek with `follows-nix-base` all passed. The repository has no
+  fixed-output hash (no `vendorHash`, `npmDepsHash`, `cargoHash`), so no `--rebuild` was needed.
+- 2026-12-03 docs and config: `AGENTS.md`: Orga wiki section replaced by the block of nix-base's README (word for word),
+  with the two reading-order bullets from the addendum first; the MCP sentence in the language section now names
+  `orga-wiki show`; stack line and the pi/claude line name `nixified/nix-base` and no nixpkgs version; new Boundaries
+  bullet for the follows rule. `README.md`, `docs/SECURITY.md`, `docs/SECRETS.md`, `flake.nix` description: Forgejo MCP
+  row and token text removed, repository name updated. `secretspec.toml`: `FORGEJO_TOKEN` removed. The file stays
+  because the optional example `TEAM_TEST_SECRET` remains; no other use of `FORGEJO_TOKEN` exists.
+  Not changed on purpose: `docs/design-docs/0001-nix-base-dev-shell.md` (historical record) and the dated verification
+  record in `docs/SECRETS.md` (2026-11-06).
+- 2026-12-03 changelog: fragment `changelog.d/20261203-6ea6.md`.
+- 2026-12-03 step 4: `nix develop -c prek run --all-files` passed (all hooks). Committed and pushed on the branch;
+  the pull request is opened by the orchestrator.
 
 ## Open questions
 
