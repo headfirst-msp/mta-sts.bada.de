@@ -1,12 +1,11 @@
 {
-  description = "MTA-STS policy site of bada.de: dev shell from headfirst-msp/nix-base and a check of the policy file";
+  description = "MTA-STS policy site of bada.de: dev shell from nixified/nix-base and a check of the policy file";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
-    nix-base.url = "git+ssh://forgejo@git.headfirst.cloud/headfirst-msp/nix-base";
-    nix-base.inputs.nixpkgs.follows = "nixpkgs";
+    nix-base.url = "git+ssh://forgejo@git.headfirst.cloud/nixified/nix-base";
+    # nixpkgs and flake-parts come from nix-base: one pin for the repository, moved only by updating nix-base.
+    nixpkgs.follows = "nix-base/nixpkgs";
+    flake-parts.follows = "nix-base/flake-parts";
   };
 
   outputs =

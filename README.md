@@ -23,12 +23,12 @@ rules, shared skills, the documentation layout and secret handling.
 ## Getting started
 
 1. Install [Nix](https://nixos.org/download/) with flakes enabled (`experimental-features = nix-command flakes`
-   in `nix.conf`) and an SSH key that can read `headfirst-msp/nix-base` on `git.headfirst.cloud`. In the
+   in `nix.conf`) and an SSH key that can read `nixified/nix-base` on `git.headfirst.cloud`. In the
    repository run `nix develop`. Optional: [nix-direnv](https://github.com/nix-community/nix-direnv) with
    `use flake` in a personal `.envrc` enters the shell on `cd` and caches it.
 2. Run `secrets-setup` once: it signs in to OpenBao, sets the keyring as default provider and asks for
-   your Forgejo token. Details: `docs/SECRETS.md`.
-3. Start an agent as usual with `pi` or `claude`. The Forgejo MCP server gets its token from SecretSpec on its own.
+   the secrets that are still missing. Details: `docs/SECRETS.md`.
+3. Start an agent as usual with `pi` or `claude`.
 
 ## Checks
 
@@ -40,16 +40,15 @@ validates `.well-known/mta-sts.txt` against the policy grammar of RFC 8461
 ## What the dev shell provides
 
 The dev shell is the output `devShells.default` of `flake.nix`, and everything is pinned in `flake.lock`.
-The tools come from the shared base repository `headfirst-msp/nix-base` (input `nix-base`, imported as
-`inputs.nix-base.flakeModules.default`). nix-base follows the `nixpkgs` input of the project
-(`nixos-26.05`). The modules and how a project extends or overrides them are described in the README of
+The tools come from the shared base repository `nixified/nix-base` (input `nix-base`, imported as
+`inputs.nix-base.flakeModules.default`). The `nixpkgs` and `flake-parts` inputs of the project follow nix-base,
+so every repository uses the nixpkgs of nix-base (`nixos-unstable`). The modules and how a project extends or overrides them are described in the README of
 `nix-base`.
 
 | Tool | Module in `nix-base` | Notes |
 | :--- | :--- | :--- |
 | Pi | `agents` (`llm-agents`, package `pi`) | |
 | Claude Code | `agents` (`llm-agents`, package `claude-code`) | |
-| Forgejo MCP server | `agents` (`lunitrixx`, `mcp.forgejo-mcp`) | Registered for both agents in `.mcp.json`. Lazy tool loading is on |
 | OpenBao CLI and scripts | `secrets` | `bao`, `bao-login`, `secrets-setup`, see `docs/SECRETS.md` |
 | SecretSpec | `secrets` (from `nixpkgs-unstable` of nix-base) | Provides the secrets declared in `secretspec.toml` |
 | Git hooks | `git-hooks` | prek with markdownlint, lychee (offline link check), no em dash in our text, betterleaks (secret scan), no commit on `main` |
